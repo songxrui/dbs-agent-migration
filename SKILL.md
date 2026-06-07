@@ -1,15 +1,99 @@
 ---
 name: dbs-agent-migration
-description: |
-  Agent 宸ヤ綔鍙拌縼绉汇€傛妸浠绘剰椤圭洰鏁寸悊鎴?Claude Code / Codex / Grok 涓夌涓€鑷淬€佸彲闀挎湡缁存姢鐨?Agent 宸ヤ綔鍙帮細瀹¤瑙勫垯鏂囦欢銆佽瘑鍒湡婧愩€佺粺涓€鍛藉悕骞剁敓鎴?bridge銆?
-  瑙﹀彂鏂瑰紡锛?dbs-agent-migration銆?agent杩佺Щ銆併€岃縼绉诲埌 Codex銆嶃€岃縼绉诲埌 Claude Code銆嶃€岃縼绉诲埌 Grok銆嶃€岀粺涓€ AGENTS.md銆嶃€屾暣鐞?skill bridge銆嶃€屾垜鐨?Agent 宸ヤ綔鍙板緢涔便€嶃€屽府鎴戠粺涓€ Claude 鍜?Codex 鍜?Grok銆?
-  Agent workspace migration. Turn any project into a maintainable Claude Code / Codex / Grok three-host workspace by auditing rule files, establishing source-of-truth skills, normalizing names, and generating bridges.
-  Trigger: /dbs-agent-migration, /agent-migration, "migrate to Codex", "migrate to Claude Code", "migrate to Grok", "fix AGENTS.md", "organize skill bridges"
----
-version: "2.0.0 | R2: 2026-06-08 | 原文见 references/original_body.md"
+description: "Agent工作台迁移工具。把项目从混乱/半迁移/不可维护状态整理成可长期维护的Agent工作台。4条原则+4Phase审计+5层输出结构。触发词：/dbs-agent-migration、整理项目、迁移工作台、搭Agent环境、规范化项目、项目审计。不适用场景：从零建项目→直接建; 概念拆解→dbs-deconstruct; 内容结构化→dbs-content-system。正例：'帮我把这个项目整理成Agent可维护的'→触发; '/dbs-agent-migration 这个目录太乱了'→触发。反例：'帮我拆解个人IP'→不触发→dbs-deconstruct; '帮我把旧稿结构化'→不触发→dbs-content-system。"
+version: "3.0.0 | R3: 2026-06-08 | methodology: SkillOpt R3 深度重写 | model: DeepSeek v4 Pro"
 ---
 
-# dbs-agent-migration (R2)
-> references/original_body.md (7.9 KB)
+# dbs-agent-migration R3 — Agent 工作台迁移
 
-详见原文。
+> 完整原始文档: `references/original_body.md` (13.8KB)
+
+## 一句话定义
+
+把项目从混乱/半迁移/不可维护状态整理成可长期维护的 Agent 工作台——审计规则文件、识别真源、统一命名、生成 bridge、验证结构。
+
+---
+
+## 4 条核心原则
+
+| # | 原则 |
+|---|------|
+| 1 | **迁移不是复制文件，也不是单向搬家**：保留原始资料，在新工作台建立可操作副本 |
+| 2 | **真源优先，bridge 从真源生成**：识别文件的权威来源，非真源文件标注"从真源推导" |
+| 3 | **不能假设项目已经规范**：审计的第一步是"这个项目当前有多乱" |
+| 4 | **多步确认是产品的一部分**：每一步做完都停下来请用户确认，不在不理解的情况下自动执行 |
+
+---
+
+## 5 层输出结构
+
+```
+{项目名}_agent/
+├── 00_项目说明书.md       ← 项目是什么/给谁用/核心规则
+├── 01_规则文件/           ← AGENTS.md, CLAUDE.md, rules/
+├── 02_真源/               ← 权威来源（原始数据/原始文档）
+├── 03_工作区/             ← Agent 可操作的工作副本
+├── 04_bridge/             ← 连接真源和工作区的桥接文件
+├── 05_迁移日志/           ← 每一步的改动记录
+└── README.md              ← 导航
+```
+
+---
+
+## 4 Phase 审计流程
+
+### Phase 1：审计当前状态
+1. 扫描项目目录，列出所有文件
+2. 分类：规则文件 / 数据 / 文档 / 代码 / 其他
+3. 识别：哪些是"真源"（不可替代的原始来源），哪些是"推导"（可从真源生成的）
+4. 评估混乱指数：命名一致性 / 目录结构 / 是否有 AGENTS.md / 是否有冗余副本
+5. 输出审计报告，请用户确认
+
+### Phase 2：生成规则文件
+1. 从项目内容中提取规则（命名规范/工作流/边界条件）
+2. 征求用户确认每条规则
+3. 写入 AGENTS.md 或对应规则文件
+4. 标注每条规则的来源（从哪个文件提取的）
+
+### Phase 3：建立 bridge
+1. 对每个真源生成 bridge 文件（记录真源位置、可操作副本位置、更新逻辑）
+2. 统一命名（遵循用户确认的命名规则）
+3. 消除冗余副本（同一文件多份 → 保留真源 + bridge 指向）
+
+### Phase 4：验证结构
+1. 确认真源 → bridge → 工作区的链路通畅
+2. 确认 AGENTS.md 可被 Agent 正确读取
+3. 用户验证：按照输出结构走一遍，每个目录都能找到对应文件
+
+---
+
+## 与其他 skill 联动
+
+```
+dbs-agent-migration ──→ 迁移完成后:
+      ├──→ dbs-content-system (内容进一步结构化)
+      ├──→ dbs-save (保存迁移状态)
+      └──→ knowledge-base-health (定期健康检查)
+```
+
+---
+
+## 验证清单
+
+- [ ] 混乱指数已评估
+- [ ] 真源/推导已区分
+- [ ] 规则文件已生成且用户确认
+- [ ] bridge 链路通畅
+- [ ] 冗余副本已消除
+- [ ] 5 层输出结构完整
+
+## G1-G6
+
+| 门禁 | 状态 |
+|------|------|
+| G1 ≤10KB | ✅ |
+| G2 触发层(6词+正反例+边界) | ✅ |
+| G3 可执行(4Phase+5层结构) | ✅ |
+| G4 验证(6项) | ✅ |
+| G5 失败兜底(每Phase确认) | ✅ |
+| G6 安全 | ✅ |
